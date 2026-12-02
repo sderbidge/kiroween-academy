@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Type-check on save",
+  "description": "When a TypeScript source file is saved, run the type-check and fix any errors.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/**/*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file changed. Run `npx tsc --noEmit` and fix any type errors it reports. Keep the product rules in .kiro/steering/product.md. Do not change game balance numbers unless asked."
+  }
+}
