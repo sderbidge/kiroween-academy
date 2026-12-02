@@ -7,13 +7,13 @@ import { button, clickable, hud, label } from './ui';
 /** Race Gate menu: pick Race, Trials or Tournament. */
 export class Modes extends Phaser.Scene {
   private view: 'cards' | 'trials' = 'cards';
-  private card = 0; private trial = 0;
+  private card = 0; private trial = 0; private launching = false;
   private layer!: Phaser.GameObjects.Container;
   private msg!: Phaser.GameObjects.Text;
   constructor() { super('Modes'); }
 
   create() {
-    this.view = 'cards'; this.card = 0; this.trial = 0;
+    this.view = 'cards'; this.card = 0; this.trial = 0; this.launching = false;
     music.play('modes');
     this.add.rectangle(400, 240, 800, 480, 0x20123d);
     label(this, 400, 118, 'Race Gate', 24, '#ffb347');
@@ -59,7 +59,11 @@ export class Modes extends Phaser.Scene {
     }
   }
 
-  private go(cfg: ReturnType<typeof raceConfig>) { this.scene.stop(); this.scene.launch('Race', cfg); }
+  private go(cfg: ReturnType<typeof raceConfig>) {
+    if (this.launching) return;   // a double click or a held Enter must not start two races
+    this.launching = true;
+    this.scene.stop(); this.scene.launch('Race', cfg);
+  }
 
   private render() {
     this.layer.removeAll(true);
