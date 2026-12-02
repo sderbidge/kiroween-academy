@@ -60,6 +60,8 @@ export class Race extends Phaser.Scene {
 
   create() {
     const cfg = this.cfg;
+    // start from a clean slate, so a repeated create() can never leave a second set of racers and name tags behind
+    this.tweens.killAll(); this.time.removeAllEvents(); this.children.removeAll(true);
     music.play(cfg.course === 'gauntlet' || cfg.mode === 'tournament' ? 'race2' : 'race');
     this.started = false; this.done = false; this.ais = []; this.rockH = []; this.ghostSprites = []; this.ringObjs = []; this.hearts = [];
     this.shieldUntil = 0; this.magnetUntil = 0; this.speedPotUntil = 0; this.emitters = new Map(); this.endAt = 0;
@@ -323,7 +325,7 @@ export class Race extends Phaser.Scene {
   update(_time: number, delta: number) {
     if (Phaser.Input.Keyboard.JustDown(this.keys.M)) music.toggle();
     const all = [this.me, ...this.ais];
-    for (const r of all) { r.broom.setPosition(r.spr.x, r.spr.y + 26); r.tag.setPosition(r.spr.x, r.spr.y - 40); }
+    for (const r of all) { r.broom.setPosition(r.spr.x, r.spr.y + 26); r.tag.setPosition(r.spr.x, r.def ? r.spr.y + 46 : r.spr.y - 40); }   // your name above you, rivals' names below, so close racers never stack names
     if (this.done) return;
     if (!this.started) { this.me.spr.setVelocity(0, 0); this.ais.forEach(a => a.spr.setVelocity(0, 0)); return; }
 
