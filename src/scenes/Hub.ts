@@ -173,7 +173,12 @@ export class Hub extends Phaser.Scene {
 
     music.play('hub');
     this.events.off('wake');
-    this.events.on('wake', () => { makeWizardTexture(this); this.updateHud(); music.play('hub'); });
+    this.events.on('wake', () => {
+      // keys pressed in a shop were released while this scene slept, so Phaser still thinks they are held (a stuck W cancels S)
+      this.input.keyboard!.resetKeys();
+      this.goal = null; this.p.setVelocity(0, 0);
+      makeWizardTexture(this); this.updateHud(); music.play('hub');
+    });
   }
 
   update(time: number) {
@@ -210,7 +215,7 @@ export class Hub extends Phaser.Scene {
     }
   }
 
-  private enter(d: Door) { this.goal = null; this.p.setVelocity(0, 0); this.scene.sleep(); this.scene.launch(d.scene); }
+  private enter(d: Door) { this.goal = null; this.p.setVelocity(0, 0); this.input.keyboard!.resetKeys(); this.scene.sleep(); this.scene.launch(d.scene); }
 
   /** Walk toward the clicked spot; talk or enter when we arrive; give up if a wall blocks the way. */
   private followGoal(time: number) {
